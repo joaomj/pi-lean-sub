@@ -4,7 +4,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { describe, it } from "node:test";
 import { registerLeanSubagents } from "../src/index.ts";
-import { assistantFailure, type ChildSessionFactory } from "../src/child-session.ts";
+import { assistantFailure, childSystemPrompt, type ChildSessionFactory } from "../src/child-session.ts";
 import { formatCompactResult, formatResults, syncEarlyReturnNote, syncParallelEarlyReturnNote } from "../src/format.ts";
 import { applyProgress } from "../src/progress.ts";
 import { SubagentManager } from "../src/runner.ts";
@@ -510,6 +510,11 @@ describe("model failures and resume bookkeeping", () => {
 		assert.equal(assistantFailure({ role: "assistant", stopReason: "aborted" }), "model call aborted");
 		assert.equal(assistantFailure({ role: "assistant", stopReason: "stop" }), undefined);
 		assert.equal(assistantFailure({ role: "user" }), undefined);
+	});
+
+	it("childSystemPrompt adds the parallel-tools note and keeps an empty prompt unset", () => {
+		assert.match(childSystemPrompt("You are custom.")!, /^You are custom\.\n.*run concurrently/);
+		assert.equal(childSystemPrompt(""), undefined);
 	});
 
 	it("waiting for the first token counts as the llm phase", () => {

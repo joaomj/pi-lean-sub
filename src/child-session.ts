@@ -11,6 +11,14 @@ import type { AgentDef, ProgressEvent, RunRecord, RunSessionHandle, ThinkingLeve
 
 export const BUILTIN_TOOLS = new Set(["read", "grep", "find", "ls", "bash", "edit", "write", "contact_supervisor"]);
 
+const PARALLEL_TOOLS_PROMPT =
+	"You can call multiple tools in a single response, and they run concurrently. Use parallel calls wherever applicable: whenever calls don't depend on each other's results, send them together.";
+
+/** Agent prompt plus the harness capability note. Empty stays undefined so pi's default prompt applies. */
+export function childSystemPrompt(agentPrompt: string): string | undefined {
+	return agentPrompt ? `${agentPrompt}\n${PARALLEL_TOOLS_PROMPT}` : undefined;
+}
+
 export interface ChildSessionFactoryInput {
 	run: RunRecord;
 	agent: AgentDef;
@@ -83,7 +91,7 @@ export async function defaultChildSessionFactory(input: ChildSessionFactoryInput
 			noPromptTemplates: true,
 			noThemes: true,
 			noContextFiles: !agent.inheritProjectContext,
-			systemPrompt: agent.systemPrompt || undefined,
+			systemPrompt: childSystemPrompt(agent.systemPrompt),
 		},
 	});
 
